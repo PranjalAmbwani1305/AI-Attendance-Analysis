@@ -1,0 +1,4 @@
+# Extra for an Oracle-based ERP / Autonomous Database. Thin mode: no Oracle Instant Client needed.
+# Docker:  docker build --build-arg REQUIREMENTS=requirements-oracle.txt ./backend
+-r requirements.txt
+oracledb==3.4.1

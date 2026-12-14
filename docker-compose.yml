@@ -1,0 +1,63 @@
+# Production-style stack. Required variables are checked: compose refuses to start if missing.
+# Only the frontend (nginx) is published; the API and database stay on the private network.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: pulse
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  migrate:            # one-shot: applies Alembic migrations, then exits
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: &appenv
+      APP_ENV: production
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      APP_DATABASE_URL: postgresql+psycopg2://pulse:${POSTGRES_PASSWORD}@db:5432/pulse
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in .env}
+      SAMPLE_DB_URL: ${SAMPLE_DB_URL:-}
+      DATA_SOURCE: ${DATA_SOURCE:-sample_sql}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LATE_AFTER: ${LATE_AFTER:-09:30}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [internal]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment: *appenv
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ["8080:8080"]      # put a TLS-terminating reverse proxy / load balancer in front
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:

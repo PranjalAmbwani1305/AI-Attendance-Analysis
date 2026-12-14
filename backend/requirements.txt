@@ -1,0 +1,13 @@
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+starlette==1.10.0
+SQLAlchemy==2.1.9
+alembic==1.20.1
+pydantic==2.14.4
+pydantic-settings==2.16.3
+PyJWT==2.7.0
+bcrypt==5.0.0
+PyYAML==6.0.3
+prometheus_client==0.26.0
+PyMySQL==1.2.4          # client's MySQL sample database
+psycopg2-binary==2.9.13 # application database (PostgreSQL)

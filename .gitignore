@@ -1,0 +1,10 @@
+.env
+*.db
+*.sql
+*.sqlite3
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+backups/
+# Client data must never be committed (see docs/SECURITY.md)

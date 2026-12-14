@@ -1,0 +1,40 @@
+# Maps the CLIENT'S SAMPLE DATABASE to Pulse's canonical fields.
+# >>> EDIT THIS FILE after running tools/extract_schema.py and reading the report. <<<
+# The names below are PLACEHOLDERS, not the client's real schema.
+# Identifiers must be plain names (letters, digits, underscore) and must exist in the DB,
+# otherwise the app reports a clear mapping error instead of guessing.
+
+employees:
+  table: employees
+  # schema: HR                # optional: owner/schema of the table (typical for ERP databases, e.g. Oracle)
+  columns:
+    employee_id: emp_code        # the id that attendance rows refer to
+    name: full_name              # optional
+    department: department       # optional: a department NAME column on the employee table
+    active: is_active            # optional
+  active_values: ["1", "true", "active", "y", "yes"]
+  # If departments live in their own table, remove `department` above and use:
+  # department_lookup:
+  #   table: departments
+  #   key_column: id
+  #   name_column: name
+  #   employee_fk_column: department_id
+
+attendance:
+  table: attendance_logs
+  # schema: HR                # optional, same as above
+  columns:
+    employee_id: emp_code
+    date: work_date
+    check_in: in_time            # optional (DATETIME or TIME)
+    check_out: out_time          # optional
+    status: status               # optional; if omitted, status is derived from check-in
+  status_map:                    # raw value (case-insensitive) -> canonical status
+    P: present
+    A: absent
+    L: late
+    HD: half_day
+    LV: leave
+    H: holiday
+    WO: weekly_off
+  max_rows: 500000

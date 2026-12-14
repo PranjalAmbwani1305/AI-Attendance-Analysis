@@ -1,0 +1,11 @@
+tests/
+__pycache__/
+.pytest_cache/
+*.db
+*.sql
+.env
+.venv/
+Dockerfile
+.dockerignore
+healthcheck.py
+requirements-dev.txt
